@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EgyM3AV Research</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple:   #430A75;
+      --teal:     #0CCFF3;
+      --orange:   #F96635;
+      --lavender: #E3A8FF;
+      --offwhite: #FAF7FE;
+      --card-bg:  #FFFFFF;
+      --text:     #1A1A2E;
+      --muted:    #6B6B8A;
+      --border:   rgba(67,10,117,0.09);
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--offwhite);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 20px 80px;
+    }
+
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.14;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 440px; height: 440px;
+      background: var(--purple);
+      top: -120px; left: -130px;
+    }
+    body::after {
+      width: 380px; height: 380px;
+      background: var(--teal);
+      bottom: -100px; right: -100px;
+    }
+
+    /* ── page wrapper ── */
+    .page {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 780px;
+    }
+
+/* ── hero header ── */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 52px;
+      gap: 0;
+    }
+
+    .logo-wrap {
+      width: 95px;
+      height: 90px;
+      border-radius: 20px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 4px 20px rgba(67,10,117,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    /* Target the new PNG logo image */
+    .logo-wrap img {
+      width: 75px;
+      height: 75px;
+      object-fit: contain; /* Ensures the PNG doesn't stretch or distort */
+    }
+
+    .hero h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.4px;
+      margin-bottom: 10px;
+      max-width: 600;
+    }
+
+    .hero p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      max-width: 600px;
+      line-height: 1.65;
+      text-align: left;
+    }
+
+    /* ── grid of section cards ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── section card (clickable header) ── */
+    .section-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      overflow: hidden;
+      transition: box-shadow 0.18s ease;
+    }
+
+    .section-card:focus-within {
+      box-shadow: 0 0 0 3px rgba(249,102,53,0.35);
+    }
+
+    .section-toggle {
+      width: 100%;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 22px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .section-toggle:focus-visible {
+      outline: none;
+    }
+
+    .section-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2px;
+    }
+
+    .section-icon svg { width: 20px; height: 20px; }
+
+    .icon-purple { background: rgba(67,10,117,0.08); }
+    .icon-teal   { background: rgba(12,207,243,0.12); }
+    .icon-orange { background: rgba(249,102,53,0.10); }
+
+    .section-toggle h2 {
+      font-size: 0.97rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-toggle p {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .toggle-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--purple);
+    }
+
+    .chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--purple);
+      transition: transform 0.22s ease;
+      flex-shrink: 0;
+    }
+
+    .section-card.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    /* ── links drawer ── */
+    .links-drawer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+      border-top: 0px solid var(--border);
+    }
+
+    .section-card.open .links-drawer {
+      max-height: 600px;
+      border-top-width: 1.5px;
+    }
+
+    .link-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 20px;
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.14s ease;
+    }
+
+    .link-item:last-child { border-bottom: none; }
+
+    .link-item:hover { background: rgba(67,10,117,0.03); }
+
+    .link-item:focus-visible {
+      outline: 3px solid var(--orange);
+      outline-offset: -2px;
+    }
+
+    .link-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-purple  { background: var(--purple); }
+    .dot-teal    { background: var(--teal); }
+    .dot-orange  { background: var(--orange); }
+
+    .link-item-text {
+      flex: 1;
+    }
+
+    .link-item-text strong {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .link-item-text span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 200px;
+    }
+
+    .link-arrow {
+      font-size: 0.8rem;
+      color: var(--muted);
+      flex-shrink: 0;
+      transition: transform 0.14s ease, color 0.14s ease;
+    }
+
+    .link-item:hover .link-arrow {
+      transform: translateX(3px);
+      color: var(--purple);
+    }
+
+    /* ── footer ── */
+    footer {
+      margin-top: 52px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ── HERO ── -->
+  <div class="hero">
+    <div class="logo-wrap">
+      <img src="logo_black.PNG" alt="Logo" class="logo-img" />
+    </div>
+
+    <h1>Yosr: Multimodal Intelligent Tutoring Assisstant for Egyptian Students</h1>
+    <p>
+      A multimodal AI project focused on explaining academic lectures to Egyptian students in their native dialect along with generating study material and practice quizzes to aid their learning.
+      We release fine-tuned models, training datasets and interface code to support
+      low-resource Arabic NLP research.
+    </p>
+  </div>
+
+  <div class="grid">
+
+    <!-- SECTION: Models -->
+    <div class="section-card" data-id="models">
+      <button class="section-toggle" onclick="toggle(this)" aria-expanded="false">
+        <div class="section-icon icon-purple">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="7" height="7" rx="2" fill="#430A75"/>
+            <rect x="11" y="2" width="7" height="7" rx="2" fill="#430A75" opacity="0.4"/>
+            <rect x="2" y="11" width="7" height="7" rx="2" fill="#430A75" opacity="0.4"/>
+            <rect x="11" y="11" width="7" height="7" rx="2" fill="#430A75" opacity="0.7"/>
+          </svg>
+        </div>
+        <h2>Models</h2>
+        <p>Final fine-tuned VLM, TTS and LLMs used in our application.</p>
+        <div class="toggle-row">
+          <span class="toggle-label">View Models</span>
+          <svg class="chevron" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </button>
+      <div class="links-drawer">
+        <!-- ADD MODEL LINKS HERE -->
+         <!-- VLM -->
+        <a class="link-item" href="https://huggingface.co/RanaGaber/gemma-3-12b-Full-IT-EGY-2E" target="_blank" rel="noopener">
+          <div class="link-dot dot-purple"></div>
+          <div class="link-item-text">
+            <strong>Fine-tuned Vision Language Model</strong>
+            <span>RanaGaber/gemma-3-12b-Full-IT-EGY-2E</span>
+          </div>
+          <span class="link-arrow">&#8594;</span>
+        </a>
+        <!-- TTS -->
+        <a class="link-item" href="https://huggingface.co/AsmaaAbdelkader/CodeSwitching_TTS_finetuned" target="_blank" rel="noopener">
+          <div class="link-dot dot-purple"></div>
+          <div class="link-item-text">
+            <strong>Fine-tuned TTS Model</strong>
+            <span>AsmaaAbdelkader/CodeSwitching_TTS_finetuned</span>
+          </div>
+          <span class="link-arrow">&#8594;</span>
+        </a>
+        <!-- LLM -->
+        <a class="link-item" href="https://huggingface.co/Qwen/Qwen2.5-7B-Instruct" target="_blank" rel="noopener">
+          <div class="link-dot dot-purple"></div>
+          <div class="link-item-text">
+            <strong>Document Generation Model</strong>
+            <span>Qwen/Qwen2.5-7B-Instruct</span>
+          </div>
+          <span class="link-arrow">&#8594;</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- SECTION: Datasets -->
+    <div class="section-card" data-id="datasets">
+      <button class="section-toggle" onclick="toggle(this)" aria-expanded="false">
+        <div class="section-icon icon-teal">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="10" cy="5.5" rx="7" ry="2.5" fill="#0CCFF3" opacity="0.7"/>
+            <path d="M3 5.5v4c0 1.38 3.13 2.5 7 2.5s7-1.12 7-2.5v-4" stroke="#0CCFF3" stroke-width="1.5" fill="none"/>
+            <path d="M3 9.5v4c0 1.38 3.13 2.5 7 2.5s7-1.12 7-2.5v-4" stroke="#0CCFF3" stroke-width="1.5" fill="none"/>
+          </svg>
+        </div>
+        <h2>Datasets</h2>
+        <p>Datasets used for training the different models.</p>
+        <div class="toggle-row">
+          <span class="toggle-label">View Datasets</span>
+          <svg class="chevron" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </button>
+      <div class="links-drawer">
+        <!-- ADD DATASET LINKS HERE -->
+        <!-- VLM DATASETS -->
+        <a class="link-item" href="https://huggingface.co/datasets/ranwakhaled/EgyM3AV" target="_blank" rel="noopener">
+          <div class="link-dot dot-teal"></div>
+          <div class="link-item-text">
+            <strong>EgyM3AV Dataset</strong>
+            <span>ranwakhaled/EgyM3AV</span>
+          </div>
+          <span class="link-arrow">&#8594;</span>
+        </a>
+        <!-- TTS DATASETS -->
+        <a class="link-item" href="https://huggingface.co/datasets/ArabicSpeech/sawtarabi/tree/main/data" target="_blank" rel="noopener">
+          <div class="link-dot dot-teal"></div>
+          <div class="link-item-text">
+            <strong>SawtArabi Dataset</strong>
+            <span>ArabicSpeech/sawtarabi</span>
+          </div>
+          <span class="link-arrow">&#8594;</span>
+        </a>
+        <a class="link-item" href="https://huggingface.co/datasets/Habiba025/EgyptianAcademicTTSdataset/tree/main" target="_blank" rel="noopener">
+          <div class="link-dot dot-teal"></div>
+          <div class="link-item-text">
+            <strong>Custom Domain Specific Dataset</strong>
+            <span>Habiba025/EgyptianAcademicTTSdataset</span>
+          </div>
+          <span class="link-arrow">&#8594;</span>
+        </a>
+        <!-- DOCGEN DATASETS -->
+        <a class="link-item" href="https://huggingface.co/datasets/grammarly/coedit" target="_blank" rel="noopener">
+          <div class="link-dot dot-teal"></div>
+          <div class="link-item-text">
+            <strong>CoEDIT Dataset</strong>
+            <span>grammarly/coedit</span>
+          </div>
+          <span class="link-arrow">&#8594;</span>
+        </a>
+        <a class="link-item" href="https://huggingface.co/datasets/ehovy/race" target="_blank" rel="noopener">
+          <div class="link-dot dot-teal"></div>
+          <div class="link-item-text">
+            <strong>RACE Dataset</strong>
+            <span>ehovy/race</span>
+          </div>
+          <span class="link-arrow">&#8594;</span>
+        </a>
+        <a class="link-item" href="https://huggingface.co/datasets/illuin-conteb/narrative-qa" target="_blank" rel="noopener">
+          <div class="link-dot dot-teal"></div>
+          <div class="link-item-text">
+            <strong>NarrativeQA Dataset</strong>
+            <span>ehovy/race</span>
+          </div>
+          <span class="link-arrow">&#8594;</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- SECTION: Code (placeholder, ready to fill) -->
+    <div class="section-card" data-id="code">
+      <button class="section-toggle" onclick="toggle(this)" aria-expanded="false">
+        <div class="section-icon icon-orange">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 7l-4 3 4 3" stroke="#F96635" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M14 7l4 3-4 3" stroke="#F96635" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 4l-4 12" stroke="#F96635" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2>Code</h2>
+        <p>Full application source code with frontend and backend.</p>
+        <div class="toggle-row">
+          <span class="toggle-label">View Code</span>
+          <svg class="chevron" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </button>
+      <div class="links-drawer">
+        <!-- ADD CODE / GITHUB LINKS HERE -->
+        <a class="link-item" href="https://github.com/RanwaKhaled/Graduation-Project" target="_blank" rel="noopener">
+          <div class="link-dot dot-orange"></div>
+          <div class="link-item-text">
+            <strong>GitHub Repository</strong>
+            <span>github.com/RanwaKhaled/Graduation-Project</span>
+          </div>
+          <span class="link-arrow">&#8594;</span>
+        </a>
+      </div>
+    </div>
+
+  </div><!-- end .grid -->
+
+</div><!-- end .page -->
+
+<footer>Yosr &nbsp;&middot;&nbsp; 2026</footer>
+
+<script>
+  function toggle(btn) {
+    const card = btn.closest('.section-card');
+    const isOpen = card.classList.contains('open');
+    // close all
+    document.querySelectorAll('.section-card').forEach(c => {
+      c.classList.remove('open');
+      c.querySelector('.section-toggle').setAttribute('aria-expanded', 'false');
+    });
+    // open clicked if it was closed
+    if (!isOpen) {
+      card.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  }
+</script>
+
+</body>
+</html>
